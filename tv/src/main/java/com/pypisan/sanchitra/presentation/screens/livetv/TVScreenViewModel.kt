@@ -1,5 +1,6 @@
 package com.pypisan.sanchitra.presentation.screens.livetv
 
+import androidx.compose.ui.util.fastCbrt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pypisan.sanchitra.data.entities.Channel
@@ -95,7 +96,7 @@ class TVScreenViewModel @Inject constructor(
         id = id.toInt(),
         name = name,
         category = category,
-        logoUrl = logoUrl ?: logo,
+        logoUrl = logoUrl ?: "",
         description = null,
         bannerUrl = bannerUrl,
         streamUrl = streamUrl,
@@ -103,8 +104,8 @@ class TVScreenViewModel @Inject constructor(
         licenseKey = licenseKey,
         licenseUrl = licenseUrl,
         isDrm = isDrm,
-        isInternal = isInternal,
-        isPremium = isPremium
+        isInternal = false,
+        isPremium = false
     )
 }
 

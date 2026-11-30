@@ -65,9 +65,9 @@ class CategoryIPTVListScreenViewModel @Inject constructor(
                                         name = entity.name,
                                         country = entity.country ?: "IN",
                                         categories = entity.category,
-                                        isApp = entity.isApp,
-                                        isWeb = entity.isWeb,
-                                        logo = entity.logoUrl ?: entity.logo.orEmpty()
+                                        isApp = true,
+                                        isWeb = true,
+                                        logo = entity.logoUrl ?: ""
                                     )
                                 }
                                 CategoryIPTVListScreenUiState.Done(

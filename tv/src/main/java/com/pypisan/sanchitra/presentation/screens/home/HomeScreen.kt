@@ -2,7 +2,6 @@ package com.pypisan.sanchitra.presentation.screens.home
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Box
 import com.pypisan.sanchitra.presentation.common.Error
 import com.pypisan.sanchitra.presentation.common.Loading
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -22,25 +20,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pypisan.sanchitra.data.entities.Videos
 import com.pypisan.sanchitra.data.entities.TrendingChannel
 import com.pypisan.sanchitra.data.util.StringConstants
+import com.pypisan.sanchitra.presentation.common.EmptyStateView
 import com.pypisan.sanchitra.presentation.common.MoviesRow
 import com.pypisan.sanchitra.presentation.screens.dashboard.rememberChildPadding
 import com.pypisan.sanchitra.presentation.screens.movies.VideoSharedViewModel
@@ -139,27 +133,20 @@ private fun Catalog(
         groupedTrendingChannels.entries.filter { it.value.isNotEmpty() }
     }
 
-    val isAllEmpty =
-        featuredHome.isEmpty() && trendingMovies.isEmpty() && top10Movies.isEmpty() && nonEmptyChannelGroups.isEmpty()
-
     val hasContentBelowCarousel =
         trendingMovies.isNotEmpty() || top10Movies.isNotEmpty() || nonEmptyChannelGroups.isNotEmpty()
 
+    val isAllEmpty =
+        featuredHome.isEmpty() && trendingMovies.isEmpty() && top10Movies.isEmpty() && nonEmptyChannelGroups.isEmpty()
+
     if (isAllEmpty) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(horizontal = 48.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Add media from Media Manage to view the channels here",
-                color = Color.White.copy(alpha = 0.75f),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center
-            )
-        }
+        EmptyStateView(
+            modifier = modifier,
+            isFocusable = false, // Set to false until you want D-pad focus enabled
+            onAddClick = {
+                // Navigate to Settings page
+            }
+        )
     } else {
         LazyColumn(
             state = lazyListState,

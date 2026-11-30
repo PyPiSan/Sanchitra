@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pypisan.sanchitra.data.entities.Channel
+import com.pypisan.sanchitra.presentation.common.EmptyStateView
 import com.pypisan.sanchitra.presentation.common.Loading
 import com.pypisan.sanchitra.presentation.screens.common.CommonErrorScreen
 import com.pypisan.sanchitra.presentation.screens.dashboard.rememberChildPadding
@@ -78,8 +79,7 @@ fun TVCatalog(
 
     val shouldShowTopBar by remember {
         derivedStateOf {
-            lazyListState.firstVisibleItemIndex == 0 &&
-                    lazyListState.firstVisibleItemScrollOffset == 0
+            lazyListState.firstVisibleItemIndex == 0 && lazyListState.firstVisibleItemScrollOffset == 0
         }
     }
 
@@ -100,42 +100,46 @@ fun TVCatalog(
         }
     }
 
-    LazyColumn(
-        state = lazyListState,
-        contentPadding = PaddingValues(
-            top = childPadding.top,
-            bottom = 104.dp
-        ),
-        modifier = modifier
-            .focusGroup()
-            .focusRestorer(),
-    ) {
+    val isAllEmpty = carouselList.isEmpty() && categoryList.isEmpty()
 
-        item( key = "carousel") {
-            TVScreenChannelList(
-                channelList = carouselList,
-                goToTVPlayer = goToTVPlayer,
-                onChannelFocused = {
-                    focusedSection = "carousel"
-                    lastFocusedChannelId = it
-                }
-            )
-        }
+    if (isAllEmpty) {
+        EmptyStateView(
+            modifier = modifier,
+            isFocusable = false, // Set to false until you want D-pad focus enabled
+            onAddClick = {
+                // Navigate to Settings page
+            })
+    } else {
+        LazyColumn(
+            state = lazyListState,
+            contentPadding = PaddingValues(
+                top = childPadding.top, bottom = 104.dp
+            ),
+            modifier = modifier
+                .focusGroup()
+                .focusRestorer(),
+        ) {
 
-        items(
-            items = categoryList,
-            key = { it.key }
-        ) { entry ->
-            TVRow(
-                title = entry.key,
-                channels = entry.value,
-                modifier = Modifier.padding(top = childPadding.top),
-                goToTVPlayer = goToTVPlayer,
-                onChannelFocused = {
-                    focusedSection = entry.key
-                    lastFocusedChannelId = it
-                }
-            )
+            item(key = "carousel") {
+                TVScreenChannelList(
+                    channelList = carouselList, goToTVPlayer = goToTVPlayer, onChannelFocused = {
+                        focusedSection = "carousel"
+                        lastFocusedChannelId = it
+                    })
+            }
+
+            items(
+                items = categoryList, key = { it.key }) { entry ->
+                TVRow(
+                    title = entry.key,
+                    channels = entry.value,
+                    modifier = Modifier.padding(top = childPadding.top),
+                    goToTVPlayer = goToTVPlayer,
+                    onChannelFocused = {
+                        focusedSection = entry.key
+                        lastFocusedChannelId = it
+                    })
+            }
         }
     }
 }

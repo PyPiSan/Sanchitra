@@ -103,7 +103,7 @@ class HomeScreeViewModel @Inject constructor(
         name = name,
         description = null,
         category = category,
-        logoUrl = logoUrl ?: logo,
+        logoUrl = logoUrl ?: "",
         bannerUrl = bannerUrl,
         isFeatured = isFeatured
     )

@@ -89,7 +89,7 @@ class TVPlayerScreenViewModel @Inject constructor(
                         id = entity.id.toInt(),
                         name = entity.name,
                         category = entity.category,
-                        logoUrl = entity.logoUrl ?: entity.logo,
+                        logoUrl = entity.logoUrl ?: "",
                         description = null,
                         bannerUrl = entity.bannerUrl,
                         streamUrl = entity.streamUrl,
@@ -97,8 +97,8 @@ class TVPlayerScreenViewModel @Inject constructor(
                         licenseKey = entity.licenseKey,
                         licenseUrl = entity.licenseUrl,
                         isDrm = entity.isDrm,
-                        isInternal = entity.isInternal,
-                        isPremium = entity.isPremium
+                        isInternal = false,
+                        isPremium = false
                     )
                 )
             }

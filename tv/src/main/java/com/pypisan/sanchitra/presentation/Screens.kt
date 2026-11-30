@@ -17,7 +17,7 @@ enum class Screens(
     Categories(isTabItem = true),
     Movies(isTabItem = false),
 
-    ManageMedia(isTabItem = true),
+    Settings(isTabItem = true),
     Search(isTabItem = true, tabIcon = Icons.Default.Search),
     CategoryIPTVList(listOf(CategoryIPTVListScreen.CategoryNameKey)),
     MovieDetails(

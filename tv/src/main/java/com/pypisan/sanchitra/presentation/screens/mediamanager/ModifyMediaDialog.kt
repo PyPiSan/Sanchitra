@@ -547,7 +547,7 @@ private fun ChannelManageRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val logoUrlDisplay = channel.logoUrl ?: channel.logo
+    val logoUrlDisplay = channel.logoUrl ?: ""
 
     Row(
         modifier = Modifier
@@ -600,7 +600,7 @@ private fun ChannelManageRow(
                     maxLines = 1
                 )
                 Text(
-                    text = if (!logoUrlDisplay.isNullOrBlank()) "• Logo ✓" else "• No Logo",
+                    text = if (logoUrlDisplay.isNotBlank()) "• Logo ✓" else "• No Logo",
                     color = Color.White.copy(alpha = 0.50f),
                     fontSize = 11.sp
                 )
@@ -650,7 +650,7 @@ private fun EditChannelPanel(
     var name by remember(channel.id) { mutableStateOf(channel.name) }
     var category by remember(channel.id) { mutableStateOf(channel.category) }
     var streamUrl by remember(channel.id) { mutableStateOf(channel.streamUrl) }
-    var logoUrl by remember(channel.id) { mutableStateOf(channel.logoUrl ?: channel.logo ?: "") }
+    var logoUrl by remember(channel.id) { mutableStateOf(channel.logoUrl ?: "") }
     var errorText by remember(channel.id) { mutableStateOf<String?>(null) }
 
     val focusManager = LocalFocusManager.current
@@ -781,7 +781,6 @@ private fun EditChannelPanel(
                                     category = category.trim(),
                                     streamUrl = streamUrl.trim(),
                                     logoUrl = trimmedLogo,
-                                    logo = trimmedLogo
                                 )
                             )
                         }

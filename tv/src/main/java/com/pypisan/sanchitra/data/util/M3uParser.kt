@@ -8,9 +8,9 @@ object M3uParser {
 
     fun parse(
         content: String,
-        defaultCategory: String = "General"
+        defaultNetwork: String = "General"
     ): List<ChannelEntity> {
-        val fallbackCategory = defaultCategory.trim().ifEmpty { "General" }
+        val fallbackNetwork = defaultNetwork.trim().ifEmpty { "General" }
         val channels = mutableListOf<ChannelEntity>()
         val lines = content.lineSequence().map { it.trim() }.toList()
 
@@ -74,16 +74,16 @@ object M3uParser {
 
                         val category = pendingAttrs["group-title"]?.trim()
                             ?.takeIf { it.isNotEmpty() }
-                            ?: fallbackCategory
+                            ?: "Live"
 
                         val now = ChannelEntity.nowUtcIso()
 
                         channels += ChannelEntity(
                             id = 0L,
                             name = name,
+                            network = fallbackNetwork,
                             category = category,
                             streamUrl = streamUrl,
-                            iptvChannelId = pendingAttrs["tvg-id"]?.trim()?.ifEmpty { null },
                             country = pendingAttrs["tvg-country"]?.trim()?.ifEmpty { null } ?: "IN",
                             language = pendingAttrs["tvg-language"]?.trim()?.ifEmpty { null } ?: "English",
                             logoUrl = pendingAttrs["tvg-logo"]?.trim()?.ifEmpty { null },
