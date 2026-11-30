@@ -43,6 +43,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.pypisan.sanchitra.data.models.IPTVCategoryDto
 import com.pypisan.sanchitra.presentation.Screens
+import com.pypisan.sanchitra.presentation.common.EmptyStateView
 import com.pypisan.sanchitra.presentation.common.Loading
 import com.pypisan.sanchitra.presentation.common.MovieCard
 import com.pypisan.sanchitra.presentation.screens.common.CommonErrorScreen
@@ -133,89 +134,99 @@ private fun Catalog(
 
 
     val targetIndex1 = if (lastFocusedIndex >= 0) lastFocusedIndex else 0
-    LazyVerticalGrid(
-        state = lazyGridState,
-        columns = GridCells.Fixed(gridColumns),
-        modifier = modifier
-                    .fillMaxSize()
-            .focusRestorer(focusRequesters.getOrNull(targetIndex1) ?: FocusRequester.Default),
-        contentPadding = PaddingValues(
-            start = childPadding.start,
-            top = childPadding.top,
-            end = childPadding.end,
-            bottom = childPadding.bottom + 24.dp
-        ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        itemsIndexed(
-            items = iptvCategories,
-            key = { _, item -> item.name }
-        ) { index, movieCategory ->
-            var isFocused by remember { mutableStateOf(false) }
 
-            // TV Animated Scale & Alpha for polished feel
-            val scale by animateFloatAsState(
-                targetValue = if (isFocused) 1.05f else 1.0f,
-                animationSpec = tween(durationMillis = 200),
-                label = "cardScale"
-            )
-            val bgAlpha by animateFloatAsState(
-                targetValue = if (isFocused) 0.75f else 0.25f,
-                animationSpec = tween(durationMillis = 200),
-                label = "bgAlpha"
-            )
+    if (iptvCategories.isEmpty()) {
+        EmptyStateView(
+            modifier = modifier,
+            isFocusable = false, // Set to false until you want D-pad focus enabled
+            onAddClick = {
+                // Navigate to Settings page
+            })
+    } else {
+        LazyVerticalGrid(
+            state = lazyGridState,
+            columns = GridCells.Fixed(gridColumns),
+            modifier = modifier
+                .fillMaxSize()
+                .focusRestorer(focusRequesters.getOrNull(targetIndex1) ?: FocusRequester.Default),
+            contentPadding = PaddingValues(
+                start = childPadding.start,
+                top = childPadding.top,
+                end = childPadding.end,
+                bottom = childPadding.bottom + 24.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            itemsIndexed(
+                items = iptvCategories,
+                key = { _, item -> item.name }
+            ) { index, movieCategory ->
+                var isFocused by remember { mutableStateOf(false) }
 
-            MovieCard(
-                onClick = { onCategoryClick(movieCategory.name) },
-                modifier = Modifier
-                    .aspectRatio(16 / 9f)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                    }
-                    .onFocusChanged {
-                        isFocused = it.isFocused
-                        if (it.isFocused) {
-                            lastFocusedIndex = index
+                // TV Animated Scale & Alpha for polished feel
+                val scale by animateFloatAsState(
+                    targetValue = if (isFocused) 1.05f else 1.0f,
+                    animationSpec = tween(durationMillis = 200),
+                    label = "cardScale"
+                )
+                val bgAlpha by animateFloatAsState(
+                    targetValue = if (isFocused) 0.75f else 0.25f,
+                    animationSpec = tween(durationMillis = 200),
+                    label = "bgAlpha"
+                )
+
+                MovieCard(
+                    onClick = { onCategoryClick(movieCategory.name) },
+                    modifier = Modifier
+                        .aspectRatio(16 / 9f)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
                         }
-                    }
-                    .focusRequester(focusRequesters.getOrElse(index) { FocusRequester() })
-                    .focusProperties {
-                        if (index < gridColumns && categoriesTabFocusRequester != null) {
-                            up = categoriesTabFocusRequester
+                        .onFocusChanged {
+                            isFocused = it.isFocused
+                            if (it.isFocused) {
+                                lastFocusedIndex = index
+                            }
                         }
-                        if (index % gridColumns == 0) {
-                            left = FocusRequester.Cancel
+                        .focusRequester(focusRequesters.getOrElse(index) { FocusRequester() })
+                        .focusProperties {
+                            if (index < gridColumns && categoriesTabFocusRequester != null) {
+                                up = categoriesTabFocusRequester
+                            }
+                            if (index % gridColumns == 0) {
+                                left = FocusRequester.Cancel
+                            }
                         }
-                    }
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
                 ) {
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .alpha(bgAlpha)
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        GradientBg()
-                    }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .alpha(bgAlpha)
+                        ) {
+                            GradientBg()
+                        }
 
-                    Text(
-                        text = movieCategory.name,
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp)
-                            .then(
-                                if (isFocused) Modifier.basicMarquee(iterations = Int.MAX_VALUE)
-                                else Modifier
-                            ),
-                        maxLines = 1,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            color = Color.White,
-                            fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Medium
+                        Text(
+                            text = movieCategory.name,
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp)
+                                .then(
+                                    if (isFocused) Modifier.basicMarquee(iterations = Int.MAX_VALUE)
+                                    else Modifier
+                                ),
+                            maxLines = 1,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                color = Color.White,
+                                fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Medium
+                            )
                         )
-                    )
+                    }
                 }
             }
         }

@@ -24,11 +24,15 @@ class ManageMediaViewModel @Inject constructor(
     private val _importError = MutableStateFlow<String?>(null)
     val importError: StateFlow<String?> = _importError.asStateFlow()
 
+    private val _importSuccess = MutableStateFlow<String?>(null)
+    val importSuccess: StateFlow<String?> = _importSuccess.asStateFlow()
+
     private val _events = MutableSharedFlow<String>()
     val events = _events.asSharedFlow()
 
-    fun clearError() {
+    fun clearImportState() {
         _importError.value = null
+        _importSuccess.value = null
     }
 
     fun importFromUrl(
@@ -40,12 +44,15 @@ class ManageMediaViewModel @Inject constructor(
         viewModelScope.launch {
             _isImporting.value = true
             _importError.value = null
+            _importSuccess.value = null
 
-            val category = name.ifBlank { "Web Playlist" }
-            repository.importFromUrl(url, defaultCategory = category)
+            val network = name.ifBlank { "Web Playlist" }
+            repository.importFromUrl(url, defaultNetwork = network)
                 .onSuccess { count ->
+                    val message = "Imported $count channels successfully! Go to TV"
                     _isImporting.value = false
-                    _events.emit("Imported $count channels")
+                    _importSuccess.value = message
+                    _events.emit(message)
                     onSuccess()
                 }
                 .onFailure { err ->
@@ -76,4 +83,11 @@ class ManageMediaViewModel @Inject constructor(
                 }
         }
     }
+
+//    fun testStream(
+//        testStreamData: TestStreamData,
+//        onSuccess: () -> Unit
+//    ){
+//
+//    }
 }

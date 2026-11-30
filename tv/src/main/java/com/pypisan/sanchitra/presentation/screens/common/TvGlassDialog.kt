@@ -65,8 +65,8 @@ fun TvGlassDialog(
                 .background(
                     brush = Brush.linearGradient(
                         colors = listOf(
-                            Color(0xFF262632).copy(alpha = 0.98f),
-                            Color(0xFF14141B).copy(alpha = 0.98f)
+                            Color(0xFF262632),
+                            Color(0xFF14141B)
                         )
                     )
                 )
@@ -152,12 +152,12 @@ fun TvGlassDialog(
 
 @Composable
 private fun GlossyDialogButton(
+    modifier: Modifier = Modifier,
     text: String,
     onClick: () -> Unit,
     accentColor: Color,
     isPrimary: Boolean,
     enabled: Boolean = true,
-    modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()

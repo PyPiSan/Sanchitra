@@ -1,6 +1,8 @@
 package com.pypisan.sanchitra.presentation.screens.dashboard
 
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
@@ -70,6 +72,7 @@ fun rememberChildPadding(direction: LayoutDirection = LocalLayoutDirection.curre
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DashboardScreen(
@@ -274,6 +277,7 @@ private fun NavGraphBuilder.tabComposable(
 }
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 private fun Body(
     openCategoryIPTVList: (categoryName: String) -> Unit,
@@ -322,7 +326,7 @@ private fun Body(
                 isTopBarVisible = isTopBarVisible
             )
         }
-        tabComposable(Screens.ManageMedia(), onBack = onBackFromAnyTab) {
+        tabComposable(Screens.Settings(), onBack = onBackFromAnyTab) {
             ManageMedia(
                 onScroll = updateTopBarVisibility,
             )

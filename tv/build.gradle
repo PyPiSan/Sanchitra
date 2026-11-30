@@ -17,9 +17,9 @@ plugins {
     id 'com.google.android.libraries.mapsplatform.secrets-gradle-plugin'
 }
 
-def versionMajor = 4
-def versionMinor = 4
-def versionPatch = 4
+def versionMajor = 5
+def versionMinor = 0
+def versionPatch = 0
 def buildType="alpha"
 
 def computedVersionName = "${versionMajor}.${versionMinor}.${versionPatch}-${buildType}"
@@ -48,7 +48,7 @@ android {
     defaultConfig {
         applicationId "com.pypisan.sanchitra"
         minSdk 24
-        targetSdk 35
+        targetSdk 37
         versionCode computedVersionCode
         versionName computedVersionName
         multiDexEnabled true // add this to enable multi-dex
@@ -180,13 +180,13 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.1'
 
     // --- 9. Machine Learning / Edge ---
-    implementation 'com.google.ai.edge.litert:litert-metadata:1.4.2'
+    implementation 'com.google.ai.edge.litert:litert-metadata:2.4.1'
 
     // --- 10. for qr code
     implementation "io.github.alexzhirkevich:qrose:1.1.2"
 
     //  DataStore
-    implementation("androidx.datastore:datastore-preferences:1.2.1")
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
 
     def room_version = "2.8.5"
     implementation "androidx.room:room-runtime:$room_version"

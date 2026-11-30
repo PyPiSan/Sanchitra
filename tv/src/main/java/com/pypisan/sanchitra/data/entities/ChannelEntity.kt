@@ -24,12 +24,6 @@ data class ChannelEntity(
     @ColumnInfo(name = "name")
     val name: String,
 
-    @ColumnInfo(name = "iptv_channel_id")
-    val iptvChannelId: String? = null,
-
-    @ColumnInfo(name = "logo_id")
-    val logoId: Long? = null,
-
     @ColumnInfo(name = "network")
     val network: String? = null,
 
@@ -66,20 +60,8 @@ data class ChannelEntity(
     @ColumnInfo(name = "is_active")
     val isActive: Boolean = true,
 
-    @ColumnInfo(name = "is_web")
-    val isWeb: Boolean = true,
-
-    @ColumnInfo(name = "is_app")
-    val isApp: Boolean = true,
-
     @ColumnInfo(name = "is_drm")
     val isDrm: Boolean = false,
-
-    @ColumnInfo(name = "is_premium")
-    val isPremium: Boolean = true,
-
-    @ColumnInfo(name = "is_internal")
-    val isInternal: Boolean = true,
 
     @ColumnInfo(name = "is_geo_restricted")
     val isGeoRestricted: Boolean = true,
@@ -89,12 +71,6 @@ data class ChannelEntity(
 
     @ColumnInfo(name = "updated_on")
     val updatedOn: String = nowUtcIso(),
-
-    @ColumnInfo(name = "iptv_channel")
-    val iptvChannel: String? = null,
-
-    @ColumnInfo(name = "logo")
-    val logo: String? = null
 ) {
     init {
         require(name.isNotBlank()) { "Channel name must not be blank" }

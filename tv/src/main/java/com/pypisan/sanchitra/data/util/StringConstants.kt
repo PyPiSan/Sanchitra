@@ -57,7 +57,6 @@ object StringConstants {
     object Composable {
         object ContentDescription {
             fun moviePoster(movieName: String) = "Movie poster of $movieName"
-            fun image(imageName: String) = "image of $imageName"
             const val UserAvatar = "User Profile Button"
             const val DashboardSearchButton = "Dashboard Search Button"
             const val BrandLogoImage = "Brand Logo Image"
@@ -69,6 +68,8 @@ object StringConstants {
         object Placeholders {
 
             const val Affirmative = "Yes"
+
+            const val EmptyScreen = "Add media in Settings to see your content here"
 
             const val Negative = "No"
             const val ErrorMessage = "Wops, something went wrong…"
