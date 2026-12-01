@@ -4,7 +4,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -35,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -48,6 +50,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -57,7 +60,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
@@ -276,10 +281,11 @@ private fun GlassStackCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val hasValidUrl = !channel.bannerUrl.isNullOrBlank()
+    var isImageLoaded by remember(channel.bannerUrl) { mutableStateOf(false) }
+    var isImageError by remember(channel.bannerUrl) { mutableStateOf(false) }
 
-    Box(
-        modifier = modifier
-    ) {
+    Box(modifier = modifier) {
         // Outer Amorphous Frosted Glass Frame
         Box(
             modifier = Modifier
@@ -309,42 +315,54 @@ private fun GlassStackCard(
                     shape = AmorphousGlassShape
                 )
         ) {
-            // Inner Image with Base Background (Prevents Transparency while loading!)
-            AsyncImage(
-                model = remember(channel.bannerUrl) {
-                    ImageRequest.Builder(context)
-                        .data(channel.bannerUrl)
-                        .crossfade(300) // Smooth fade-in when loaded
-                        .build()
-                },
-                contentDescription = channel.name,
+            // Inner Artwork Container
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(8.dp)
                     .clip(AmorphousImageShape)
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color(0xFF2A2A36), // Dark Slate Gray
-                                Color(0xFF14141C)  // Dark Obsidian
-                            )
-                        )
+                    .background(Color(0xFF12131A))
+            ) {
+                // 1. Beautiful Generative Fallback (shown when URL is empty, loading, or failed)
+                AnimatedVisibility(
+                    visible = !hasValidUrl || isImageError || !isImageLoaded,
+                    exit = fadeOut(animationSpec = tween(350))
+                ) {
+                    ChannelArtFallback(
+                        channelName = channel.name,
+                        modifier = Modifier.fillMaxSize()
                     )
-                    .drawWithContent {
-                        drawContent()
-                        // Dark bottom overlay for text contrast
-                        drawRect(
+                }
+
+                // 2. Real Banner Image (only loaded if URL is present)
+                if (hasValidUrl && !isImageError) {
+                    AsyncImage(
+                        model = remember(channel.bannerUrl) {
+                            ImageRequest.Builder(context)
+                                .data(channel.bannerUrl)
+                                .crossfade(300)
+                                .build()
+                        },
+                        contentDescription = channel.name,
+                        onSuccess = { isImageLoaded = true },
+                        onError = { isImageError = true },
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop // Crop/FillWidth depending on your aspect ratio
+                    )
+                }
+
+                // 3. Dark Bottom Scrim for Text Contrast (applied over both real image & fallback)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
                             Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    Color.Black.copy(alpha = 0.85f)
-                                ),
-                                startY = size.height * 0.25f
+                                0.25f to Color.Transparent,
+                                1.0f to Color.Black.copy(alpha = 0.88f)
                             )
                         )
-                    },
-                contentScale = ContentScale.FillWidth
-            )
+                )
+            }
 
             // Text & Action Overlay Details
             Box(
@@ -511,3 +529,167 @@ private fun WatchNowButton() {
 }
 
 
+private data class FallbackPalette(
+    val primaryGlow: Color,
+    val secondaryGlow: Color,
+    val badgeAccent: Color
+)
+
+private val FallbackPalettes = listOf(
+    FallbackPalette(Color(0xFF00E5FF), Color(0xFF3D5AFE), Color(0xFFB2EBF2)), // Electric Cyan & Indigo
+    FallbackPalette(Color(0xFFFF6E40), Color(0xFF7C4DFF), Color(0xFFFFCCBC)), // Sunset Coral & Violet
+    FallbackPalette(Color(0xFF00E676), Color(0xFF0091EA), Color(0xFFB9F6CA)), // Aurora Emerald & Blue
+    FallbackPalette(Color(0xFFFF4081), Color(0xFF651FFF), Color(0xFFFF80AB)), // Neon Rose & Plum
+    FallbackPalette(Color(0xFFFFAB40), Color(0xFFD50000), Color(0xFFFFE0B2)), // Cinema Amber & Crimson
+    FallbackPalette(Color(0xFF40C4FF), Color(0xFF536DFE), Color(0xFF80D8FF))  // Ice Blue & Royal Slate
+)
+
+
+@Composable
+private fun ChannelArtFallback(
+    channelName: String,
+    modifier: Modifier = Modifier
+) {
+    val palette = remember(channelName) {
+        val index = kotlin.math.abs(channelName.hashCode()) % FallbackPalettes.size
+        FallbackPalettes[index]
+    }
+    val initials = remember(channelName) { extractChannelInitials(channelName) }
+
+    Box(
+        modifier = modifier.background(
+            Brush.linearGradient(
+                colors = listOf(
+                    Color(0xFF1A1C28),
+                    Color(0xFF0E0F16)
+                )
+            )
+        )
+    ) {
+        // 1. Aurora Glow Orbs & Subtle Concentric Broadcast Rings
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            // Top-right primary glow
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        palette.primaryGlow.copy(alpha = 0.34f),
+                        palette.primaryGlow.copy(alpha = 0.08f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * 0.80f, size.height * 0.25f),
+                    radius = size.maxDimension * 0.55f
+                ),
+                radius = size.maxDimension * 0.55f,
+                center = Offset(size.width * 0.80f, size.height * 0.25f)
+            )
+
+            // Mid-left secondary glow
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        palette.secondaryGlow.copy(alpha = 0.28f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * 0.22f, size.height * 0.45f),
+                    radius = size.maxDimension * 0.50f
+                ),
+                radius = size.maxDimension * 0.50f,
+                center = Offset(size.width * 0.22f, size.height * 0.45f)
+            )
+
+            // Subtle concentric broadcast rings around the top-right emblem
+            val ringCenter = Offset(size.width * 0.82f, size.height * 0.34f)
+            listOf(0.18f, 0.28f, 0.38f).forEachIndexed { i, factor ->
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.06f - (i * 0.015f)),
+                    radius = size.minDimension * factor,
+                    center = ringCenter,
+                    style = Stroke(width = 1.5.dp.toPx())
+                )
+            }
+        }
+
+        // 2. Giant Subtle Editorial Watermark Typography across the upper background
+        Text(
+            text = channelName.uppercase(),
+            maxLines = 1,
+            softWrap = false,
+            style = MaterialTheme.typography.displayLarge.copy(
+                fontSize = 92.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 6.sp,
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.07f),
+                        palette.badgeAccent.copy(alpha = 0.03f),
+                        Color.Transparent
+                    )
+                )
+            ),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 24.dp, top = 16.dp)
+        )
+
+        // 3. Frosted Glass Monogram Emblem (Top-Right focal point)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 28.dp, end = 36.dp)
+                .size(104.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.16f),
+                            palette.primaryGlow.copy(alpha = 0.10f),
+                            Color.Black.copy(alpha = 0.35f)
+                        )
+                    )
+                )
+                .border(
+                    width = 1.5.dp,
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            palette.badgeAccent.copy(alpha = 0.70f),
+                            Color.White.copy(alpha = 0.15f)
+                        )
+                    ),
+                    shape = RoundedCornerShape(28.dp)
+                )
+        ) {
+            Text(
+                text = initials,
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 2.sp,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White,
+                            palette.badgeAccent
+                        )
+                    ),
+                    shadow = Shadow(
+                        color = palette.primaryGlow.copy(alpha = 0.55f),
+                        offset = Offset(0f, 4f),
+                        blurRadius = 16f
+                    )
+                )
+            )
+        }
+    }
+}
+
+private fun extractChannelInitials(name: String): String {
+    val words = name.trim()
+        .split(Regex("[\\s\\-_|:]+"))
+        .map { it.filter { ch -> ch.isLetterOrDigit() } }
+        .filter { it.isNotEmpty() }
+
+    return when {
+        words.isEmpty() -> "TV"
+        words.size == 1 -> words[0].take(2).uppercase()
+        else -> "${words[0].first()}${words[1].first()}".uppercase()
+    }
+}

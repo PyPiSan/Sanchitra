@@ -3,7 +3,6 @@ package com.pypisan.sanchitra.presentation.screens.profile
 
 import android.app.Activity
 import android.content.Intent
-import android.util.Log
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,9 +37,7 @@ import kotlinx.coroutines.withContext
 
 @Immutable
 data class AccountsSectionData(
-    val title: String,
-    val value: String? = null,
-    val onClick: () -> Unit = {}
+    val title: String, val value: String? = null, val onClick: () -> Unit = {}
 )
 
 @Composable
@@ -68,27 +65,55 @@ fun AccountsSection(
 
     var showSwitchProfileDialog by remember { mutableStateOf(false) }
 
-    val accountsSectionListItems = remember {
-        listOf(
-            AccountsSectionData(
-                title = StringConstants.Composable.Placeholders.AccountsSelectionSwitchAccountsTitle,
-                value = StringConstants.Profile.userProfileName,
-                onClick = {
-                    showSwitchProfileDialog = true
-                }), AccountsSectionData(
-                title = StringConstants.Composable.Placeholders.AccountsSelectionLogOut,
-                value = StringConstants.Profile.accountsEmail,
-                onClick = { showLogoutDialog = true }), AccountsSectionData(
-                title = StringConstants.Composable.Placeholders.AccountsSelectionChangePasswordTitle,
-                value = StringConstants.Composable.Placeholders.AccountsSelectionChangePasswordValue,
-                onClick = { showChangePasswordDialog = true }), AccountsSectionData(
-                title = StringConstants.Composable.Placeholders.AccountsSelectionAddNewProfile,
-                onClick = { showAddProfileDialog = true }), AccountsSectionData(
-                title = StringConstants.Composable.Placeholders.AccountsSelectionRemoveProfile
-            ), AccountsSectionData(
-                title = StringConstants.Composable.Placeholders.AccountsSelectionDeleteAccountTitle,
-                onClick = { showDeleteDialog = true })
-        )
+    val isLoggedIn = StringConstants.Profile.isLoggedIN
+
+
+    val accountsSectionListItems = remember(
+        isLoggedIn, StringConstants.Profile.userProfileName, StringConstants.Profile.accountsEmail
+    ) {
+        buildList {
+            add(
+                AccountsSectionData(
+                    title = StringConstants.Composable.Placeholders.AccountsSelectionSwitchAccountsTitle,
+                    value = StringConstants.Profile.userProfileName,
+                    onClick = { showSwitchProfileDialog = true })
+            )
+
+            if (isLoggedIn) {
+                add(
+                    AccountsSectionData(
+                        title = StringConstants.Composable.Placeholders.AccountsSelectionLogOut,
+                        value = StringConstants.Profile.accountsEmail,
+                        onClick = { showLogoutDialog = true })
+                )
+                add(
+                    AccountsSectionData(
+                        title = StringConstants.Composable.Placeholders.AccountsSelectionChangePasswordTitle,
+                        value = StringConstants.Composable.Placeholders.AccountsSelectionChangePasswordValue,
+                        onClick = { showChangePasswordDialog = true })
+                )
+            }
+
+            add(
+                AccountsSectionData(
+                    title = StringConstants.Composable.Placeholders.AccountsSelectionAddNewProfile,
+                    onClick = { showAddProfileDialog = true })
+            )
+
+            add(
+                AccountsSectionData(
+                    title = StringConstants.Composable.Placeholders.AccountsSelectionRemoveProfile
+                )
+            )
+
+            if (isLoggedIn) {
+                add(
+                    AccountsSectionData(
+                        title = StringConstants.Composable.Placeholders.AccountsSelectionDeleteAccountTitle,
+                        onClick = { showDeleteDialog = true })
+                )
+            }
+        }
     }
 
     LazyVerticalGrid(
@@ -235,8 +260,7 @@ fun AccountsSection(
         showDialog = showAddProfileDialog,
         message = addProfileMessage,
         modifier = Modifier,
-        avatarUrls = listOf("https://bm3urmmijtko.objectstorage.ap-mumbai-1.oci.customer-oci.com/n/bm3urmmijtko/b/pypisan/o/avatars/1.png",
-            "https://bm3urmmijtko.objectstorage.ap-mumbai-1.oci.customer-oci.com/n/bm3urmmijtko/b/pypisan/o/avatars/2.png"),
+        avatarUrls = (1..10).map { "${StringConstants.API.AVATAR_BASE_URL}/$it.png" },
         onDismissRequest = {
             showAddProfileDialog = false
         },

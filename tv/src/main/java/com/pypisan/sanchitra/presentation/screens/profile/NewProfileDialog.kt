@@ -150,8 +150,6 @@ fun NewProfileDialog(
         // Nearly full-screen container matching ProfileSelectionScreen theme
         Box(
             modifier = modifier
-                .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.92f)
                 .clip(SanchitraCardShape)
                 .border(
                     width = 1.dp,

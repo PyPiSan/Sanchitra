@@ -11,6 +11,9 @@ object StringConstants {
         const val VIDEOURL = BuildConfig.VIDEOURL
         const val UIURL = BuildConfig.UIURL
         const val QR_IMAGE = BuildConfig.QR_IMAGE
+        const val AVATAR_BASE_URL = BuildConfig.AVATAR_BASE_URL
+        const val PRIVACY = BuildConfig.PRIVACY
+        const val FAQ = BuildConfig.FAQ
     }
 
     object Profile {

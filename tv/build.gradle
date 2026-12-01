@@ -40,6 +40,9 @@ def uiURL = localProperties.getProperty("UIURL")
 def qrImage = localProperties.getProperty("QR_IMAGE")
 def rottenTomatoesImageUrl = localProperties.getProperty("RottenTomatoesImageUrl")
 def imdbImageUrl = localProperties.getProperty("IMDBImageUrl")
+def avatarBaseURL = localProperties.getProperty("AVATAR_BASE_URL")
+def privacy = localProperties.getProperty("PRIVACY")
+def faq = localProperties.getProperty("FAQ")
 
 android {
     namespace 'com.pypisan.sanchitra'
@@ -65,6 +68,9 @@ android {
         buildConfigField "String", "QR_IMAGE", "\"${qrImage}\""
         buildConfigField "String", "RottenTomatoesImageUrl", "\"${rottenTomatoesImageUrl}\""
         buildConfigField "String", "IMDBImageUrl", "\"${imdbImageUrl}\""
+        buildConfigField "String", "AVATAR_BASE_URL", "\"${avatarBaseURL}\""
+        buildConfigField "String", "PRIVACY", "\"${privacy}\""
+        buildConfigField "String", "FAQ", "\"${faq}\""
 
     }
     lint {

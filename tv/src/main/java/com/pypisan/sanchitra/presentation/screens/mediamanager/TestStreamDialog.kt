@@ -207,8 +207,8 @@ fun TestStreamDialog(
                 .background(
                     brush = Brush.linearGradient(
                         colors = listOf(
-                            Color(0xFF23232E).copy(alpha = 0.96f),
-                            Color(0xFF13131A).copy(alpha = 0.98f)
+                            Color(0xFF23232E),
+                            Color(0xFF13131A)
                         )
                     )
                 )
@@ -723,13 +723,13 @@ private fun TvHeadersSection(
 
 @Composable
 private fun GlossyDialogButton(
+    modifier: Modifier = Modifier,
     text: String,
     onClick: () -> Unit,
     accentColor: Color,
     focusBorderColor: Color,
     isPrimary: Boolean,
     enabled: Boolean = true,
-    modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
