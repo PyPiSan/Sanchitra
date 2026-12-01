@@ -32,6 +32,9 @@ interface ChannelDao {
     @Upsert
     suspend fun upsertAll(channels: List<ChannelEntity>)
 
+    @Upsert
+    suspend fun upsert(channels: ChannelEntity): Long
+
     @Update
     suspend fun update(channel: ChannelEntity)
 

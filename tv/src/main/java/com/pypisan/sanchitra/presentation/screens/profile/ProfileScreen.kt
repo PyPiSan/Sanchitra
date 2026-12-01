@@ -57,6 +57,7 @@ import com.pypisan.sanchitra.data.util.StringConstants
 import com.pypisan.sanchitra.data.util.StringConstants.Profile.userSelectedLanguage
 import com.pypisan.sanchitra.presentation.Screens
 import com.pypisan.sanchitra.presentation.common.GradientProgressIndicator
+import com.pypisan.sanchitra.presentation.screens.common.TvWebViewDialog
 import com.pypisan.sanchitra.presentation.screens.dashboard.TopBarFocusRequesters
 import com.pypisan.sanchitra.presentation.screens.dashboard.TopBarTabs
 import com.pypisan.sanchitra.presentation.screens.dashboard.rememberChildPadding
@@ -103,6 +104,16 @@ fun ProfileScreen(
     }
 
     val historyManager = remember { SearchHistoryManager.getInstance(context) }
+
+    var activeWebUrl by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    activeWebUrl?.let { (title, url) ->
+        TvWebViewDialog(
+            url = url,
+            title = title,
+            onDismiss = { activeWebUrl = null }
+        )
+    }
 
     LaunchedEffect(Unit) {
         searchHistory = historyManager.getSearchHistory()
@@ -267,7 +278,14 @@ fun ProfileScreen(
                                 searchHistory = emptyList()
                             })
 
-                        ProfileScreens.HelpAndSupport -> HelpAndSupportSection()
+                        ProfileScreens.HelpAndSupport -> HelpAndSupportSection(
+                            onPrivacyClick = {
+                                activeWebUrl = "Privacy Policy" to StringConstants.API.PRIVACY
+                            },
+                            onFAQClick = {
+                                activeWebUrl = "Help & Support" to StringConstants.API.FAQ
+                            }
+                        )
                     }
                 }
             }

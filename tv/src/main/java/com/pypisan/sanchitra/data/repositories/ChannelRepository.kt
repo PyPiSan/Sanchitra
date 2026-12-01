@@ -7,6 +7,8 @@ import androidx.core.text.HtmlCompat
 import androidx.room.withTransaction
 import com.pypisan.sanchitra.data.entities.ChannelEntity
 import com.pypisan.sanchitra.data.util.M3uParser
+import com.pypisan.sanchitra.presentation.screens.mediamanager.StreamType
+import com.pypisan.sanchitra.presentation.screens.mediamanager.TestStreamData
 import com.pypisan.sanchitra.storage.AppDatabase
 import com.pypisan.sanchitra.storage.ChannelDao
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -38,7 +40,8 @@ class ChannelRepository @Inject constructor(
         dao.observeByCategory(category)
 
     suspend fun importFromUrl(
-        url: String, defaultNetwork: String = "Web Playlist"
+        url: String,
+        defaultNetwork: String = "Web Playlist"
     ): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val formattedUrl = formatAndValidateSourceUrl(url)
@@ -52,17 +55,17 @@ class ChannelRepository @Inject constructor(
 
             // Auto-detect from URL end first; fallback to content if URL has no extension
             val resolvedMode = urlMode ?: detectModeFromContent(raw)
-            Log.d("ChannelImport", "Resolved mode: $resolvedMode")
+//            Log.d("ChannelImport", "Resolved mode: $resolvedMode")
 
             val rawParsed = parseByMode(raw, resolvedMode, cleanDefaultNetwork)
             val validChannels = validateAndFormatChannels(rawParsed, cleanDefaultNetwork)
 
-            validChannels.take(3).forEachIndexed { i, ch ->
-                Log.d(
-                    "ChannelImport",
-                    "Sample[$i]: name=${ch.name}, cat=${ch.category}, url=${ch.streamUrl}"
-                )
-            }
+//            validChannels.take(3).forEachIndexed { i, ch ->
+//                Log.d(
+//                    "ChannelImport",
+//                    "Sample[$i]: name=${ch.name}, cat=${ch.category}, url=${ch.streamUrl}"
+//                )
+//            }
 
             require(validChannels.isNotEmpty()) {
                 "No valid playable channels found in $resolvedMode URL."
@@ -70,13 +73,51 @@ class ChannelRepository @Inject constructor(
 
             val savedCount = saveInTransaction(validChannels)
 
-            val totalInDb = dao.getAllIdentities().size
-            Log.d("ChannelImport", "Saved $savedCount channels! Total rows in Room DB: $totalInDb")
+//            val totalInDb = dao.getAllIdentities().size
+//            Log.d("ChannelImport", "Saved $savedCount channels! Total rows in Room DB: $totalInDb")
 
             savedCount
 
         }.onFailure { e ->
             Log.e("ChannelImport", "Import failed for $url", e)
+        }
+    }
+
+    suspend fun testLiveStream(
+        testStreamData: TestStreamData,
+    ): Result<Long> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(testStreamData.streamUrl.isNotBlank()) {
+                "Stream URL cannot be empty."
+            }
+
+            // 1. Format license key as clearKeyKid:clearKeyHex (or fallback to licenseUrl)
+            val resolvedLicenseKey =
+                if (testStreamData.clearKeyKid.isNotBlank() || testStreamData.clearKeyHex.isNotBlank()) {
+                    "${testStreamData.clearKeyKid}:${testStreamData.clearKeyHex}"
+                } else {
+                    testStreamData.licenseUrl
+                }
+
+            // 2. Build the ChannelEntity
+            val channelEntity = ChannelEntity(
+                name = testStreamData.streamName.ifBlank { "Test Stream" },
+                streamUrl = testStreamData.streamUrl.trim(),
+                category = "Test",
+                logoUrl = testStreamData.logoUrl,
+                isDrm = testStreamData.streamType != StreamType.HLS,
+                licenseKey = resolvedLicenseKey,
+                licenseUrl = testStreamData.licenseUrl,
+                isActive = true,
+                updatedOn = ChannelEntity.nowUtcIso(),
+                insertedOn = ChannelEntity.nowUtcIso(),
+                // headers are left out as requested
+            )
+
+            // 3. Save using the transaction wrapper and return the ID
+            saveSingleInTransaction(channelEntity)
+        }.onFailure { e ->
+            Log.e("ChannelImport", "Test stream failed for ${testStreamData.streamUrl}", e)
         }
     }
 
@@ -163,6 +204,36 @@ class ChannelRepository @Inject constructor(
 
             dao.upsertAll(prepared)
             prepared.size
+        }
+    }
+
+
+    private suspend fun saveSingleInTransaction(item: ChannelEntity): Long {
+        return db.withTransaction {
+            // Fetch existing identities to check if this streamUrl is already saved
+            val existingByUrl = dao.getAllIdentities().associateBy { it.streamUrl }
+            val now = ChannelEntity.nowUtcIso()
+
+            val existing = existingByUrl[item.streamUrl]
+
+            // If it exists, keep its original ID and insertedOn. If new, set timestamps to now.
+            val prepared = if (existing != null) {
+                item.copy(
+                    id = existing.id,
+                    insertedOn = existing.insertedOn,
+                    updatedOn = now
+                )
+            } else {
+                item.copy(
+                    insertedOn = now,
+                    updatedOn = now
+                )
+            }
+
+            // Upsert the single item and return its row ID
+            val upsertedId = dao.upsert(prepared)
+            // Room @Upsert returns -1L if the row was updated instead of newly inserted
+            if (upsertedId == -1L && existing != null) existing.id else upsertedId
         }
     }
 

@@ -328,6 +328,7 @@ private fun Body(
         }
         tabComposable(Screens.Settings(), onBack = onBackFromAnyTab) {
             ManageMedia(
+                goToTVPlayer = { channel -> openTVPlayer(channel) },
                 onScroll = updateTopBarVisibility,
             )
         }

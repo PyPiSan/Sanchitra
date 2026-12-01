@@ -100,7 +100,6 @@ private fun HelpAndSupportSectionItem(
                 Text(
                     text = nnValue,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } ?: run {
                 Icon(
@@ -116,7 +115,7 @@ private fun HelpAndSupportSectionItem(
         headlineContent = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
         },
         colors = ListItemDefaults.colors(

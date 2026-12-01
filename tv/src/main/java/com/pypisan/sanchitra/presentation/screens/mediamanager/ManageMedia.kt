@@ -36,6 +36,7 @@ import kotlinx.coroutines.yield
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ManageMedia(
+    goToTVPlayer: (id: Int) -> Unit,
     modifier: Modifier = Modifier,
     gridColumns: Int = 2,
     onScroll: (isTopBarVisible: Boolean) -> Unit,
@@ -226,7 +227,9 @@ fun ManageMedia(
                 activeDialog = null
             },
             onConfirm = { streamData ->
+                viewModel.testStream(streamData){channelId -> goToTVPlayer(channelId.toInt())
                 activeDialog = null
+                }
             }
         )
 
