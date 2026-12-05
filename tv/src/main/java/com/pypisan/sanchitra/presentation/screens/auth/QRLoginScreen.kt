@@ -138,21 +138,21 @@ fun QRLoginScreen(
         ) {
 
             // LEFT: QR Section
-            Column(
-                verticalArrangement = Arrangement.Bottom
-            ) {
-                GenerateQR(
-                    text = loginURL,
-                    logoRes = R.mipmap.ic_channel_foreground
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "Scan to login",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.White
-                )
-            }
+//            Column(
+//                verticalArrangement = Arrangement.Bottom
+//            ) {
+//                GenerateQR(
+//                    text = loginURL,
+//                    logoRes = R.mipmap.ic_channel_foreground
+//                )
+//                Spacer(modifier = Modifier.height(16.dp))
+//                Text(
+//                    text = "Scan to login",
+//                    fontSize = 20.sp,
+//                    fontWeight = FontWeight.Medium,
+//                    color = Color.White
+//                )
+//            }
 
             // RIGHT: Instructions + Code
             Column(
