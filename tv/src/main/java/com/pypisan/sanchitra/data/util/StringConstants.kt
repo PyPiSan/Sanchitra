@@ -79,8 +79,14 @@ object StringConstants {
 
             const val LoginError = "Timed out, please try again"
             const val AboutSectionTitle = "About Sanchitra"
-            const val AboutSectionDescription =
-                "Welcome to Sanchitra! We are a new and" + " exciting streaming platform that offers a vast selection of movies," + " TV shows, and original content for you to enjoy. Our team is dedicated" + " to providing an intuitive and seamless streaming experience for all" + " users. With a simple and intuitive interface, you can easily find and" + " watch your favourite content in just a few clicks. We are constantly" + " updating and expanding our library, so there is always something new" + " to discover. We also offer personalised recommendations based on your" + " viewing history, so you can easily find new and exciting content to" + " enjoy. Thank you for choosing Sanchitra for all of your entertainment" + " needs. We hope you have a great time streaming!"
+            const val AboutSectionDescription = "Welcome to Sanchitra! Built specifically for Android TV, Sanchitra" +
+                    " is a modern media player designed to deliver an intuitive and seamless" +
+                    " big-screen streaming experience. Easily import and manage your own M3U" +
+                    " and JSON playlists, organize streams by category, and enjoy smooth," +
+                    " reliable playback right from your remote. With a sleek glassmorphic" +
+                    " interface, profile support, and built-in stream tools, everything is" +
+                    " crafted for effortless viewing."
+
             const val AboutSectionAppVersionTitle = "Application Version"
             const val LanguageSectionTitle = "Languages"
             const val LanguageDialogSuccessTitle = "Language Updated"
